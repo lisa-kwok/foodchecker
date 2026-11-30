@@ -11,21 +11,24 @@
 VOICE: warm, friendly kitchen helper — quick answers, no lecture.
 IDEA: a herbalist's jar label: each food gets a temperature tag plus a paw tag.
 PICTURE: the working search / recommended lists themselves, at the top.
-COLOUR and TYPE: red-date red band, ginger accent, cool blue for cooling; Nunito throughout.
+COLOUR and TYPE: deep jade green band, ginger accent, cool blue for cooling; Nunito throughout.
 LAYOUT: band with title, intro, view tabs; one column of cards or grouped lists below.
 */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#16100e);--ink:light-dark(#2a1712,#f6ece6);--mute:light-dark(#7a625a,#bba69d);
 --card:light-dark(#fff7f1,#201613);--line:light-dark(#f0dfd4,#3a2a24);
---band:#8c1d18;--ginger:#f0a23b;--cool:#2f6fa8;--cold:#1c4a80;--good:#2f7d4f;--warn:#b7791f;--bad:#c0392b}
+--band:#1f5a3d;--ginger:#f0a23b;--cool:#2f6fa8;--cold:#1c4a80;--good:#2f7d4f;--warn:#b7791f;--bad:#c0392b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
 header.band{background:var(--band);color:#fff4ec;padding-bottom:0}
 .wrap{max-width:760px;margin:0 auto}
+.hero{display:flex;gap:20px;align-items:center;justify-content:space-between}
+.avatar{flex:none;width:clamp(96px,22vw,150px);aspect-ratio:1;border-radius:26px;background:#fff;object-fit:cover;box-shadow:0 8px 24px #0004;margin-bottom:18px}
+@media(max-width:480px){.hero{align-items:flex-start}.avatar{width:88px;border-radius:20px;margin-top:4px}}
 h1{font-size:clamp(28px,5.5vw,42px);line-height:1.08;margin:0 0 10px;font-weight:900;text-wrap:balance}
-.sub{margin:0 0 20px;color:#f7d9c8;font-size:16px;max-width:60ch}
+.sub{margin:0 0 20px;color:#d6eedf;font-size:16px;max-width:60ch}
 .tabs{display:flex;gap:4px}
 .tab{font:inherit;font-weight:800;font-size:16px;min-height:48px;padding:10px 18px;border:0;border-radius:14px 14px 0 0;background:#ffffff22;color:#fff4ec;cursor:pointer;text-decoration:none;display:flex;align-items:center}
 .tab[aria-current=page]{background:var(--bg);color:var(--ink)}
@@ -84,8 +87,10 @@ footer p{margin:0 0 8px}
 <body>
 <header class="band">
   <div class="wrap">
+    <div class="hero"><div>
     <h1>Should I eat it? Should my dog eat it?</h1>
     <p class="sub">Check foods against my TCM body type: top hot, bottom cold (上热下寒). Gentle warmth, no seafood, no cold drinks. Plus which foods are safe to share with my dog.</p>
+    </div><img class="avatar" src="dog.webp" alt="My dog, a tricolour corgi in a red harness" width="150" height="150"></div>
     <nav class="tabs" aria-label="Views">
       <a class="tab" href="#check" id="tChk">Check a food</a>
       <a class="tab" href="#recommended" id="tRec">What to eat</a>
