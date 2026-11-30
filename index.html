@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Me &amp; Luca Food Check</title>
+<title>Should I Eat It?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: warm, friendly kitchen helper — quick answers, no lecture.
-IDEA: a herbalist's jar label: each food gets a little temperature tag plus a paw tag.
-PICTURE: the working search + verdict cards themselves, at the top.
+IDEA: a herbalist's jar label: each food gets a temperature tag plus a paw tag.
+PICTURE: the working search / recommended lists themselves, at the top.
 COLOUR and TYPE: red-date red band, ginger accent, cool blue for cooling; Nunito throughout.
-LAYOUT: band with title + search + filters, then a single column of compact result cards.
+LAYOUT: band with title, intro, view tabs; one column of cards or grouped lists below.
 */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#16100e);--ink:light-dark(#2a1712,#f6ece6);--mute:light-dark(#7a625a,#bba69d);
@@ -22,21 +22,23 @@ LAYOUT: band with title + search + filters, then a single column of compact resu
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
-header.band{background:var(--band);color:#fff4ec;padding-bottom:28px}
+header.band{background:var(--band);color:#fff4ec;padding-bottom:0}
 .wrap{max-width:760px;margin:0 auto}
-h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;font-weight:900;text-wrap:balance}
-.sub{margin:0 0 18px;color:#f7d9c8;font-size:16px}
-.search{position:relative}
-.search input{width:100%;font:inherit;font-size:18px;padding:14px 48px 14px 18px;border-radius:14px;border:0;background:#fff;color:#2a1712;outline:none;box-shadow:0 6px 18px #0003}
-.search input:focus-visible{box-shadow:0 0 0 3px var(--ginger),0 6px 18px #0003}
-.clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;font-size:22px;color:#7a625a;cursor:pointer;border-radius:10px}
-.clear:focus-visible{outline:2px solid var(--ginger)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid #ffffff55;background:transparent;color:#fff4ec;cursor:pointer}
-.chip[aria-pressed=true]{background:#fff4ec;color:var(--band);border-color:#fff4ec}
-.chip:focus-visible{outline:2px solid var(--ginger);outline-offset:2px}
-.chips.toggles .chip[aria-pressed=true]{background:var(--ginger);border-color:var(--ginger);color:#2a1712}
-main.band{padding-top:20px}
+h1{font-size:clamp(28px,5.5vw,42px);line-height:1.08;margin:0 0 10px;font-weight:900;text-wrap:balance}
+.sub{margin:0 0 20px;color:#f7d9c8;font-size:16px;max-width:60ch}
+.tabs{display:flex;gap:4px}
+.tab{font:inherit;font-weight:800;font-size:16px;min-height:48px;padding:10px 18px;border:0;border-radius:14px 14px 0 0;background:#ffffff22;color:#fff4ec;cursor:pointer;text-decoration:none;display:flex;align-items:center}
+.tab[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--ginger);outline-offset:-2px}
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;font:inherit;font-size:18px;padding:14px 48px 14px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.search input:focus-visible{border-color:var(--ginger);box-shadow:0 0 0 3px #f0a23b55}
+.clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ginger);border-color:var(--ginger);color:#2a1712}
+.chip:focus-visible,.clear:focus-visible{outline:2px solid var(--ginger);outline-offset:2px}
+main.band{padding-top:22px}
 .count{color:var(--mute);font-size:14px;margin:0 0 12px}
 .list{display:grid;gap:12px}
 .food{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
@@ -45,56 +47,85 @@ main.band{padding-top:20px}
 .zh{color:var(--mute);font-weight:700;font-size:15px;margin-left:6px}
 .cat{font-size:13px;color:var(--mute)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+.cols.one{grid-template-columns:minmax(0,1fr)}
 @media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}}
 .lbl{font-size:13px;font-weight:800;color:var(--mute);margin:0 0 4px}
-.meter{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:2px 0 6px}
+.meter{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:2px 0 4px;max-width:260px}
 .meter i{height:8px;border-radius:4px;background:var(--line)}
 .meter i.on:nth-child(1){background:var(--cold)}.meter i.on:nth-child(2){background:var(--cool)}
 .meter i.on:nth-child(3){background:#a89a8f}.meter i.on:nth-child(4){background:var(--ginger)}.meter i.on:nth-child(5){background:var(--bad)}
-.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-4px;margin-bottom:6px}
-.verdict{display:inline-block;font-weight:800;font-size:15px;padding:3px 10px;border-radius:8px;color:#fff;white-space:nowrap}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px;max-width:260px}
+.verdict{display:inline-block;font-weight:800;font-size:14px;padding:3px 10px;border-radius:8px;color:#fff;white-space:nowrap}
 .v-good{background:var(--good)}.v-ok{background:#6b7d3a}.v-limit{background:var(--warn)}.v-avoid{background:var(--cool)}.v-none{background:#8a7a72}
 .d-yes{background:var(--good)}.d-care{background:var(--warn)}.d-no{background:var(--bad)}
 .note{font-size:15px;margin:6px 0 0}
 .empty{padding:28px 18px;border:1.5px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
 .empty b{color:var(--ink)}
+.intro{margin:0 0 18px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--mute);margin:0 0 22px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+section.grp{margin-bottom:28px}
+section.grp h2{font-size:24px;line-height:1.1;margin:0 0 4px}
+section.grp .gsub{margin:0 0 12px;color:var(--mute);font-size:15px}
+.rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.item{font:inherit;text-align:left;color:inherit;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);cursor:pointer;display:grid;gap:6px;min-height:44px}
+.item:hover{border-color:var(--ginger)}.item:focus-visible{outline:2px solid var(--ginger);outline-offset:2px}
+.item b{font-size:17px}.item .zh{margin-left:4px;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags .verdict{font-size:13px;padding:2px 8px}
+[hidden]{display:none!important}
 footer.band{color:var(--mute);font-size:14px;padding-top:8px}
 footer p{margin:0 0 8px}
-@media (prefers-reduced-motion:no-preference){.food{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+@media (prefers-reduced-motion:no-preference){.food,.item{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
 </head>
 <body>
 <header class="band">
   <div class="wrap">
-    <h1>Can I eat it? Can Luca?</h1>
-    <p class="sub">Type a food to see if it suits your cold body (TCM) and if it's safe to share with Luca.</p>
-    <div class="search">
-      <input id="q" type="search" placeholder="e.g. mango, 红枣, prawn" autocomplete="off" aria-label="Search food">
-      <button class="clear" id="clr" aria-label="Clear search">×</button>
-    </div>
-    <div class="chips" id="cats" role="group" aria-label="Category"></div>
-    <div class="chips toggles" role="group" aria-label="Filters">
-      <button class="chip" id="fMe" aria-pressed="false">Good for me</button>
-      <button class="chip" id="fDog" aria-pressed="false">Luca can have</button>
-      <button class="chip" id="fBoth" aria-pressed="false">We can share</button>
-    </div>
+    <h1>Should I eat it? Should my dog eat it?</h1>
+    <p class="sub">See which foods suit a cold (寒) body type in Traditional Chinese Medicine, and which of them you can safely share with your dog.</p>
+    <nav class="tabs" aria-label="Views">
+      <a class="tab" href="#recommended" id="tRec">What to eat</a>
+      <a class="tab" href="#check" id="tChk">Check a food</a>
+    </nav>
   </div>
 </header>
 <main class="band">
   <div class="wrap">
-    <p class="count" id="count"></p>
-    <div class="list" id="list"></div>
+    <div id="vRec">
+      <p class="intro">Warming and neutral foods that are good choices for a cold body, grouped by type. Tap any food for details.</p>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--good)"></i>Share with your dog</span>
+        <span><i class="dot" style="background:var(--warn)"></i>Dog: small amounts, with care</span>
+        <span><i class="dot" style="background:var(--bad)"></i>Not for dogs</span>
+      </div>
+      <div id="groups"></div>
+    </div>
+    <div id="vChk" hidden>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search a food, e.g. mango, 红枣, prawn" autocomplete="off" aria-label="Search food">
+        <button class="clear" id="clr" aria-label="Clear search">×</button>
+      </div>
+      <div class="chips" role="group" aria-label="Filters">
+        <button class="chip" id="fMe" aria-pressed="false">Good for me</button>
+        <button class="chip" id="fDog" aria-pressed="false">Dog can have</button>
+        <button class="chip" id="fBoth" aria-pressed="false">We can share</button>
+      </div>
+      <p class="count" id="count"></p>
+      <div class="list" id="list"></div>
+    </div>
   </div>
 </main>
 <footer class="band">
   <div class="wrap">
-    <p>TCM ratings follow common Chinese-medicine food references. Sources sometimes disagree, so your TCM doctor's advice comes first. Cooking with ginger, or eating food warm instead of chilled, takes the edge off cooling foods.</p>
-    <p>Dog notes are general guidance for a healthy adult dog, given plain (no salt, sugar, onion or garlic) and in small treat-sized amounts. If Luca eats something marked "No", call your vet.</p>
+    <p>TCM ratings follow common Chinese-medicine food references. Sources sometimes disagree, and your TCM doctor's advice comes first. Eating food warm rather than chilled, or cooking it with ginger, softens cooling foods.</p>
+    <p>Dog notes are general guidance for a healthy adult dog, with food given plain (no salt, sugar, onion or garlic) and in small treat-sized amounts. If your dog eats something marked "No", call your vet.</p>
   </div>
 </footer>
 <script>
 {
-// [name, chinese, category, nature(0 cold..4 hot, null = not rated), dog('y'|'c'|'n'), tcm note, dog note]
+// [name, chinese, category, nature(0 cold..4 hot, null = not rated), dog('y'|'c'|'n'|null for drinks), tcm note, dog note]
 const F=[
 ['Apple','苹果','Fruit',2,'y','Gentle and neutral. Room temp or stewed is best.','Slices without core or seeds.'],
 ['Banana','香蕉','Fruit',0,'y','Cold in TCM. Pick another fruit, or have only a little.','Small pieces only; it is sugary.'],
@@ -132,7 +163,6 @@ const F=[
 ['Avocado','牛油果','Fruit',1,'n','Cooling-neutral. Fine in small amounts.','Pit, skin and leaves contain persin; best avoided.'],
 ['Red dates','红枣','Fruit',3,'c','Warming and nourishing. A great everyday add-in.','Pitted, a piece or two; sugary.'],
 ['Goji berries','枸杞','Fruit',2,'c','Neutral and nourishing.','A few dried berries are OK.'],
-['Coconut water','椰子水','Drinks & extras',1,'c','Cooling. Limit it.','A few sips only; high potassium.'],
 ['Bell pepper','灯笼椒 / 甜椒','Vegetable',3,'y','Warming. Good choice.','All colours OK; no seeds or stem.'],
 ['Chilli','辣椒','Vegetable',4,'n','Hot. Small amounts warm you up; too much is heaty.','Spicy food upsets dogs\' stomachs.'],
 ['Carrot','胡萝卜','Vegetable',2,'y','Neutral. Good everyday veg.','Raw or cooked; a classic dog treat.'],
@@ -165,81 +195,108 @@ const F=[
 ['Mung beans','绿豆','Grains & beans',0,'c','Cold — the classic cooling food. Avoid.','Cooked plain, a little; no sugar.'],
 ['Red beans','红豆','Grains & beans',2,'c','Neutral; helps clear dampness.','Cooked plain only; no sugar.'],
 ['Tofu','豆腐','Grains & beans',1,'c','Cooling. Have it hot, with ginger.','Plain, small amounts.'],
-['Soy milk','豆浆','Drinks & extras',2,'c','Neutral. Drink it warm, less sugar.','Unsweetened only, a little.'],
 ['White rice','白米饭','Grains & beans',2,'y','Neutral. Fine.','Plain; good for upset tummies.'],
 ['Glutinous rice','糯米','Grains & beans',3,'c','Warming but sticky and damp. Moderate.','Sticky and hard to digest; tiny bit.'],
 ['Oats','燕麦','Grains & beans',3,'y','Warming. Great breakfast.','Cooked plain, no sugar.'],
 ['Barley','薏米 / 大麦','Grains & beans',1,'y','Cooling. Limit.','Cooked plain is fine.'],
 ['Bread (plain)','面包','Grains & beans',1,'c','Wheat is slightly cooling. Fine toasted.','Plain only; no raisins, garlic or xylitol.'],
-['Chicken','鸡肉','Protein',3,'y','Warming. Great choice — chicken soup is ideal.','Cooked plain, no bones or skin.'],
-['Beef','牛肉','Protein',3,'y','Warming. Great choice.','Cooked plain, lean.'],
-['Lamb / mutton','羊肉','Protein',4,'y','Hot — one of the most warming foods. Moderate.','Cooked plain, lean, no bones.'],
-['Pork','猪肉','Protein',2,'c','Neutral. Fine.','Cooked plain, lean only; no bacon or char siu.'],
-['Duck','鸭肉','Protein',1,'y','Cooling. Have it with ginger.','Cooked plain, no bones.'],
-['Fish','鱼','Protein',2,'y','Most fish are neutral. Steam with ginger.','Cooked, boneless.'],
-['Salmon','三文鱼','Protein',2,'y','Neutral. Have it cooked, not as sashimi.','Cooked only; raw salmon can carry parasites.'],
-['Prawns','虾','Protein',3,'y','Warming. Good choice.','Cooked, shelled, small amounts.'],
-['Crab','螃蟹','Protein',0,'c','Cold. Eat with ginger or skip.','Cooked meat, no shell; a little.'],
-['Clams / oysters','蛤蜊 / 生蚝','Protein',0,'c','Cold, especially raw. Avoid raw.','Cooked only, small amounts.'],
-['Eggs','鸡蛋','Protein',2,'y','Neutral. Fine.','Cooked only.'],
-['Cheese','芝士','Protein',2,'c','Neutral but damp-forming. Moderate.','Tiny amounts; lactose and fat.'],
-['Milk','牛奶','Drinks & extras',2,'c','Neutral. Drink warm, not iced.','Many dogs are lactose intolerant.'],
-['Yogurt','酸奶','Drinks & extras',1,'c','Cooling and damp. Have it at room temp.','Plain, unsweetened, no xylitol.'],
+['Chicken','鸡肉','Meat & seafood',3,'y','Warming. Great choice — chicken soup is ideal.','Cooked plain, no bones or skin.'],
+['Beef','牛肉','Meat & seafood',3,'y','Warming. Great choice.','Cooked plain, lean.'],
+['Lamb / mutton','羊肉','Meat & seafood',4,'y','Hot — one of the most warming foods. Moderate.','Cooked plain, lean, no bones.'],
+['Pork','猪肉','Meat & seafood',2,'c','Neutral. Fine.','Cooked plain, lean only; no bacon or char siu.'],
+['Duck','鸭肉','Meat & seafood',1,'y','Cooling. Have it with ginger.','Cooked plain, no bones.'],
+['Fish','鱼','Meat & seafood',2,'y','Most fish are neutral. Steam with ginger.','Cooked, boneless.'],
+['Salmon','三文鱼','Meat & seafood',2,'y','Neutral. Have it cooked, not as sashimi.','Cooked only; raw salmon can carry parasites.'],
+['Prawns','虾','Meat & seafood',3,'y','Warming. Good choice.','Cooked, shelled, small amounts.'],
+['Crab','螃蟹','Meat & seafood',0,'c','Cold. Eat with ginger or skip.','Cooked meat, no shell; a little.'],
+['Clams / oysters','蛤蜊 / 生蚝','Meat & seafood',0,'c','Cold, especially raw. Avoid raw.','Cooked only, small amounts.'],
+['Eggs','鸡蛋','Meat & seafood',2,'y','Neutral. Fine.','Cooked only.'],
+['Cheese','芝士','Other',2,'c','Neutral but damp-forming. Moderate.','Tiny amounts; lactose and fat.'],
+['Yogurt','酸奶','Other',1,'c','Cooling and damp. Have it at room temp.','Plain, unsweetened, no xylitol.'],
 ['Walnuts','核桃','Nuts & seeds',3,'n','Warming. A small handful is great for you.','Can carry mould toxins; avoid.'],
 ['Peanuts','花生','Nuts & seeds',2,'c','Neutral. Fine.','Plain unsalted; peanut butter must be xylitol-free.'],
 ['Almonds','杏仁','Nuts & seeds',2,'n','Neutral. Fine.','Hard to digest; choking risk.'],
 ['Chestnuts','栗子','Nuts & seeds',3,'c','Warming. Good choice.','Cooked, peeled, a little.'],
 ['Macadamia','夏威夷果','Nuts & seeds',null,'n','Not a classic TCM food.','TOXIC — weakness, vomiting, tremors.'],
-['Chocolate','巧克力','Drinks & extras',null,'n','Not rated in TCM; rich and sugary.','TOXIC — darker is worse.'],
-['Xylitol (sugar-free gum/sweets)','木糖醇','Drinks & extras',null,'n','Not rated in TCM.','EXTREMELY TOXIC — even small amounts.'],
-['Coffee','咖啡','Drinks & extras',3,'n','Warming. Fine, but it can dry you out.','TOXIC — caffeine.'],
-['Green tea','绿茶','Drinks & extras',1,'n','Cooling. Swap for black tea.','Caffeine; not for dogs.'],
-['Black tea','红茶','Drinks & extras',3,'n','Warming. Better than green tea for you.','Caffeine; not for dogs.'],
-['Chrysanthemum tea','菊花茶','Drinks & extras',1,'n','Cooling. Avoid.','Chrysanthemum is toxic to dogs.'],
-['Barley water','薏米水','Drinks & extras',1,'c','Cooling. Limit.','Plain unsweetened only, a little.'],
-['Ginger tea','姜茶','Drinks & extras',3,'n','Warming. One of the best drinks for you.','Usually sweetened; not for dogs.'],
-['Honey','蜂蜜','Drinks & extras',2,'c','Neutral. Fine to sweeten warm drinks.','A small lick is OK for adult dogs.'],
-['Brown sugar','红糖 / 黑糖','Drinks & extras',3,'n','Warming. Better than white sugar for you.','No added sugar for dogs.'],
-['Cinnamon','肉桂','Drinks & extras',4,'c','Hot. A pinch warms drinks nicely.','Not toxic in small amounts, but don\'t give it.'],
-['Black pepper','黑胡椒','Drinks & extras',4,'c','Hot. Good for warming dishes.','Irritates the stomach; avoid.'],
-['Sugarcane juice','甘蔗水','Drinks & extras',0,'n','Cold. Avoid.','Too sugary for dogs.'],
-['Ice cream','冰淇淋','Drinks & extras',0,'n','Cold. Avoid.','Sugar, dairy and maybe chocolate or xylitol.'],
-['Iced drinks','冰饮料','Drinks & extras',0,'y','Anything chilled counts as cold. Drink room temp or warm.','Cool (not iced) water is fine for Luca.'],
-['Beer','啤酒','Drinks & extras',1,'n','Cooling. Limit.','TOXIC — alcohol.'],
-['Wine / spirits','酒','Drinks & extras',3,'n','Warming, but in moderation.','TOXIC — alcohol.']
+['Chocolate','巧克力','Other',null,'n','Not rated in TCM; rich and sugary.','TOXIC — darker is worse.'],
+['Xylitol (sugar-free gum/sweets)','木糖醇','Other',null,'n','Not rated in TCM.','EXTREMELY TOXIC — even small amounts.'],
+['Honey','蜂蜜','Other',2,'c','Neutral. Fine to sweeten warm drinks.','A small lick is OK for adult dogs.'],
+['Brown sugar','红糖 / 黑糖','Other',3,'n','Warming. Better than white sugar for you.','No added sugar for dogs.'],
+['Cinnamon','肉桂','Other',4,'c','Hot. A pinch warms drinks nicely.','Not toxic in small amounts, but don\'t give it.'],
+['Black pepper','黑胡椒','Other',4,'c','Hot. Good for warming dishes.','Irritates the stomach; avoid.'],
+['Ice cream','冰淇淋','Other',0,'n','Cold. Avoid.','Sugar, dairy and maybe chocolate or xylitol.'],
+// Drinks: no dog info
+['Ginger tea','姜茶','Drinks',3,null,'Warming. One of the best drinks for a cold body.'],
+['Brown sugar ginger tea','黑糖姜茶','Drinks',3,null,'Very warming; go light on the sugar if you feel damp.'],
+['Red date tea','红枣茶','Drinks',3,null,'Gently warming and nourishing.'],
+['Red date & longan tea','红枣桂圆茶','Drinks',3,null,'Warming. Cut back if you feel heaty.'],
+['Rose tea','玫瑰花茶','Drinks',3,null,'Mildly warming and soothing.'],
+['Black tea','红茶','Drinks',3,null,'Warming. A better daily tea than green tea for you.'],
+['Ripe pu-erh tea','熟普洱','Drinks',3,null,'Warming and gentle on the stomach (the ripe kind, not raw).'],
+['Oolong tea','乌龙茶','Drinks',2,null,'Neutral. Fine.'],
+['Coffee','咖啡','Drinks',3,null,'Warming. Fine, but it can dry you out.'],
+['Soy milk','豆浆','Drinks',2,null,'Neutral. Drink it warm, less sugar.'],
+['Milk','牛奶','Drinks',2,null,'Neutral. Drink warm, not iced.'],
+['Black sesame drink','黑芝麻糊','Drinks',2,null,'Neutral and nourishing; have it warm.'],
+['Apple juice','苹果汁','Drinks',2,null,'Neutral. Room temp or warmed, not from the fridge.'],
+['Grape juice','葡萄汁','Drinks',2,null,'Neutral. Room temp; sugary, so dilute.'],
+['Cherry juice','樱桃汁','Drinks',3,null,'Warming. Small glass, room temp.'],
+['Green tea','绿茶','Drinks',1,null,'Cooling. Swap for black tea.'],
+['Chrysanthemum tea','菊花茶','Drinks',1,null,'Cooling. Avoid.'],
+['Barley water','薏米水','Drinks',1,null,'Cooling. Limit.'],
+['Coconut water','椰子水','Drinks',1,null,'Cooling. Limit.'],
+['Pear juice','梨汁','Drinks',1,null,'Cooling. Avoid.'],
+['Sugarcane juice','甘蔗水','Drinks',0,null,'Cold. Avoid.'],
+['Iced drinks','冰饮料','Drinks',0,null,'Anything chilled counts as cold. Drink room temp or warm.'],
+['Isotonic / soft drinks','100 Plus / 汽水','Drinks',0,null,'Cold, fizzy and sugary — not ideal. Room temp if you must.'],
+['Beer','啤酒','Drinks',1,null,'Cooling. Limit.'],
+['Wine / spirits','酒','Drinks',3,null,'Warming, but in moderation.']
 ];
-const CATS=['All','Fruit','Vegetable','Protein','Grains & beans','Nuts & seeds','Drinks & extras'];
+const GROUPS=[['Meat & seafood','Warming proteins are the backbone of a warming diet.'],['Vegetable','Cook them; a little ginger or garlic makes them even better.'],['Fruit','Eat at room temperature, not straight from the fridge.'],['Drinks','Warm or room-temperature drinks that suit a cold body.']];
 const NAT=['Cold','Cool','Neutral','Warm','Hot'];
 const ME=[['avoid','Avoid'],['limit','Limit'],['ok','Fine'],['good','Good'],['good','Good, in moderation']];
-const DOG={y:['yes','Yes'],c:['care','Careful'],n:['no','No']};
+const DOG={y:['yes','Yes','Share'],c:['care','Careful','Dog: careful'],n:['no','No','Not for dog']};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let cat='All',fMe=false,fDog=false,fBoth=false;
 const $=id=>document.getElementById(id);
-const q=$('q'),list=$('list'),count=$('count'),catBox=$('cats');
-catBox.innerHTML=CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
+const q=$('q'),list=$('list'),count=$('count');
+let fMe=false,fDog=false,fBoth=false;
 const okMe=n=>n!==null&&n>=2, okDog=d=>d==='y';
+const meVerdict=n=>n===null?['none','No rating']:ME[n];
 function card(f){
-  const [n,zh,c,nat,d,tn,dn]=f;
-  const me=nat===null?['none','No rating']:ME[nat];
+  const [n,zh,c,nat,d,tn,dn]=f, me=meVerdict(nat);
   const meter=nat===null?'':`<div class="meter" aria-hidden="true">${NAT.map((_,i)=>`<i class="${i===nat?'on':''}"></i>`).join('')}</div><div class="scale"><span>Cold</span><span>${esc(NAT[nat])}</span><span>Hot</span></div>`;
+  const dog=d?`<div><p class="lbl">For your dog</p><span class="verdict d-${DOG[d][0]}">${esc(DOG[d][1])}</span><p class="note">${esc(dn)}</p></div>`:'';
   return `<article class="food"><div class="top"><h2 class="name">${esc(n)}<span class="zh">${esc(zh)}</span></h2><span class="cat">${esc(c)}</span></div>
-  <div class="cols"><div><p class="lbl">For you</p>${meter}<span class="verdict v-${me[0]}">${esc(me[1])}</span><p class="note">${esc(tn)}</p></div>
-  <div><p class="lbl">For Luca</p><span class="verdict d-${DOG[d][0]}">${esc(DOG[d][1])}</span><p class="note">${esc(dn)}</p></div></div></article>`;
+  <div class="cols${d?'':' one'}"><div><p class="lbl">For me</p>${meter}<span class="verdict v-${me[0]}">${esc(me[1])}</span><p class="note">${esc(tn)}</p></div>${dog}</div></article>`;
 }
-function render(){
+function renderCheck(){
   const t=q.value.trim().toLowerCase();
-  let r=F.filter(f=>(cat==='All'||f[2]===cat)&&(!t||f[0].toLowerCase().includes(t)||f[1].includes(t))
+  let r=F.filter(f=>(!t||f[0].toLowerCase().includes(t)||f[1].toLowerCase().includes(t))
     &&(!fMe||okMe(f[3]))&&(!fDog||okDog(f[4]))&&(!fBoth||(okMe(f[3])&&okDog(f[4]))));
   r.sort((a,b)=>{if(t){const sa=a[0].toLowerCase().startsWith(t)?0:1,sb=b[0].toLowerCase().startsWith(t)?0:1;if(sa!==sb)return sa-sb}return a[0].localeCompare(b[0])});
   count.textContent=r.length+(r.length===1?' food':' foods')+(t?` matching "${q.value.trim()}"`:'');
-  list.innerHTML=r.length?r.map(card).join(''):`<div class="empty"><b>Not on the list yet.</b><br>Try another name (English or 中文), or ask Claude about it in chat. When in doubt, don't share it with Luca.</div>`;
+  list.innerHTML=r.length?r.map(card).join(''):`<div class="empty"><b>Not on the list yet.</b><br>Try another name (English or 中文). When in doubt, don't share it with your dog.</div>`;
 }
-catBox.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;catBox.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-const tog=(id,fn)=>$(id).addEventListener('click',e=>{const v=fn();e.currentTarget.setAttribute('aria-pressed',v);render()});
+const dogRank={y:0,c:1,n:2};
+$('groups').innerHTML=GROUPS.map(([g,sub])=>{
+  const items=F.filter(f=>f[2]===g&&okMe(f[3])&&!/^(Wine|Coffee)/.test(f[0]))
+    .sort((a,b)=>(b[3]===4?3:b[3])-(a[3]===4?3:a[3])||(a[4]?dogRank[a[4]]-dogRank[b[4]]:0)||a[0].localeCompare(b[0]));
+  return `<section class="grp"><h2>${esc(g==='Vegetable'?'Vegetables':g==='Fruit'?'Fruits':g)}</h2><p class="gsub">${esc(sub)}</p><div class="rec">${items.map(f=>{
+    const me=meVerdict(f[3]);
+    return `<button class="item" data-n="${esc(f[0])}"><span><b>${esc(f[0])}</b><span class="zh">${esc(f[1])}</span></span><span class="tags"><span class="verdict v-${me[0]}">${esc(NAT[f[3]])}</span>${f[4]?`<span class="verdict d-${DOG[f[4]][0]}">${esc(DOG[f[4]][2])}</span>`:''}</span></button>`}).join('')}</div></section>`}).join('');
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;q.value=b.dataset.n;location.hash='check';renderCheck();window.scrollTo(0,0)});
+function route(){
+  const chk=location.hash==='#check';
+  $('vChk').hidden=!chk;$('vRec').hidden=chk;
+  $('tChk').toggleAttribute('aria-current',chk);$('tRec').toggleAttribute('aria-current',!chk);
+  if(chk){$('tChk').setAttribute('aria-current','page');renderCheck()}else $('tRec').setAttribute('aria-current','page');
+}
+const tog=(id,fn)=>$(id).addEventListener('click',e=>{const v=fn();e.currentTarget.setAttribute('aria-pressed',v);renderCheck()});
 tog('fMe',()=>fMe=!fMe);tog('fDog',()=>fDog=!fDog);tog('fBoth',()=>fBoth=!fBoth);
-q.addEventListener('input',render);
-$('clr').addEventListener('click',()=>{q.value='';q.focus();render()});
-render();
+q.addEventListener('input',renderCheck);
+$('clr').addEventListener('click',()=>{q.value='';q.focus();renderCheck()});
+window.addEventListener('hashchange',route);
+route();
 }
 </script>
 </body>
