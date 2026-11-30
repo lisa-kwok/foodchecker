@@ -78,6 +78,31 @@ section.grp .gsub{margin:0 0 12px;color:var(--mute);font-size:15px}
 .item b{font-size:17px}.item .zh{margin-left:4px;font-size:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags .verdict{font-size:13px;padding:2px 8px}
+
+/* corgi assistant */
+.fab{position:fixed;right:16px;bottom:16px;z-index:20;width:76px;height:76px;border-radius:24px;border:3px solid #fff;background:#fff;padding:0;cursor:pointer;box-shadow:0 8px 24px #0005;overflow:hidden}
+.fab img{width:100%;height:100%;object-fit:cover}
+.fab:focus-visible{outline:3px solid var(--ginger);outline-offset:3px}
+.hint{position:fixed;right:100px;bottom:34px;z-index:20;background:var(--band);color:#fff;font-weight:800;font-size:14px;padding:8px 12px;border-radius:14px 14px 4px 14px;box-shadow:0 6px 18px #0003;max-width:200px}
+.panel{position:fixed;right:16px;bottom:16px;z-index:30;width:min(390px,calc(100vw - 24px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--bg);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 18px 50px #0006;overflow:hidden}
+@media(max-width:520px){.panel{right:0;left:0;bottom:0;width:100%;height:min(88dvh,640px);border-radius:20px 20px 0 0}}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--band);color:#fff}
+.ph img{width:44px;height:44px;border-radius:12px;background:#fff;object-fit:cover}
+.ph b{font-size:17px;flex:1;line-height:1.2}.ph small{display:block;font-weight:600;color:#d6eedf;font-size:13px}
+.x{width:44px;height:44px;border:0;background:#ffffff22;color:#fff;border-radius:12px;font-size:22px;cursor:pointer}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:9px 12px;border-radius:16px;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.m.bot{background:var(--card);border:1.5px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.m.me{background:var(--band);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.m.err{border-color:var(--warn)}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;flex:none}
+.quick .chip{flex:none;min-height:38px;font-size:13px}
+.ask{display:flex;gap:8px;padding:10px 12px 12px;border-top:1.5px solid var(--line)}
+.ask input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.ask input:focus-visible{outline:2px solid var(--ginger)}
+.ask button{min-width:64px;min-height:44px;font:inherit;font-weight:800;border:0;border-radius:12px;background:var(--ginger);color:#2a1712;cursor:pointer}
+.ask button:disabled{opacity:.5}
+footer.band{padding-bottom:110px}
 [hidden]{display:none!important}
 footer.band{color:var(--mute);font-size:14px;padding-top:8px}
 footer p{margin:0 0 8px}
@@ -130,6 +155,14 @@ footer p{margin:0 0 8px}
     <p>Dog notes are general guidance for a healthy adult dog, with food given plain (no salt, sugar, onion or garlic) and in small treat-sized amounts. If your dog eats something marked "No", call your vet.</p>
   </div>
 </footer>
+<div class="hint" id="hint" hidden>Feeling heaty? Ask me what to eat!</div>
+<button class="fab" id="fab" aria-label="Open food buddy chat" aria-expanded="false"><img src="dog.webp" alt=""></button>
+<section class="panel" id="panel" hidden aria-label="Food buddy chat">
+  <div class="ph"><img src="dog.webp" alt=""><b>Food buddy<small id="mode">Ask me what to eat or drink</small></b><button class="x" id="close" aria-label="Close chat">×</button></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="quick" id="quick"></div>
+  <form class="ask" id="ask"><input id="askq" placeholder="e.g. I feel heaty, what can I drink?" autocomplete="off" aria-label="Ask the food buddy"><button id="send">Ask</button></form>
+</section>
 <script>
 {
 // [name, chinese, category, nature(0 cold..4 hot, null = not rated), dog('y'|'c'|'n'|null for drinks), tcm note, dog note]
@@ -311,6 +344,54 @@ q.addEventListener('input',renderCheck);
 $('clr').addEventListener('click',()=>{q.value='';q.focus();renderCheck()});
 window.addEventListener('hashchange',route);
 route();
+
+// ---------- Corgi food buddy ----------
+const fab=$('fab'),panel=$('panel'),msgs=$('msgs'),askq=$('askq'),send=$('send'),hint=$('hint');
+const QUICK=[['hot','I\'m feeling heaty (上火)'],['throat','Sore throat'],['cold','Cold hands & tired'],['sweet','Something sweet to drink'],['dog','A snack to share with my dog']];
+$('quick').innerHTML=QUICK.map(([k,t])=>`<button class="chip" data-k="${k}">${esc(t)}</button>`).join('');
+const FALLBACK={
+ hot:"When you feel heaty, don't swing to iced or very cooling food: your bottom half is still cold.\n\nGood picks:\n• Warm water with a little honey\n• Warm soy milk or black sesame drink\n• Oolong tea instead of black tea or coffee\n• Apple, papaya or blueberries at room temperature\n• Pork, eggs, carrot, sweet potato, cabbage\n\nCut back for a few days on lamb, chilli, lychee, longan, durian, coffee and fried food.",
+ throat:"For a sore throat with top heat:\n• Warm water with honey, sipped often\n• Warm soy milk\n• A steamed or stewed pear (cooked takes the chill off)\n• Plain congee with carrot or pork\n\nSkip lychee, longan, durian, chilli, fried food and coffee until it settles.",
+ cold:"To warm up gently:\n• Ginger tea or red date tea\n• Chicken soup with ginger\n• Oats for breakfast\n• Pumpkin, sweet potato, beef\n\nKeep portions moderate so the warmth doesn't rise to the top.",
+ sweet:"Sweet and gentle:\n• Red date tea (红枣茶)\n• Warm black sesame drink (黑芝麻糊)\n• Warm soy milk, lightly sweetened\n• Apple or grape juice at room temperature, a small glass\n\nAvoid anything iced, and go easy on sugar.",
+ dog:()=>'Foods that suit you and are safe to share:\n'+F.filter(f=>okMe(f)&&f[4]==='y').map(f=>'• '+f[0]).join('\n')+'\n\nGive them plain, with no salt, sugar, onion or garlic.'
+};
+const FOODS=F.map(f=>`${f[0]} ${f[1]} | ${f[2]} | TCM ${f[3]===null?'n/a':NAT[f[3]]} | for me: ${meVerdict(f)[1]} | dog: ${f[4]?DOG[f[4]][1]:'n/a (drink)'}`).join('\n');
+const SYS=`You are a friendly little corgi "food buddy" on a personal food-checker website. Reply in the same language the user writes in. Be warm, brief and practical: at most about 120 words, plain text only (no markdown, no asterisks), use "•" for list items.
+
+About the user (TCM): body type is top hot, bottom cold (上热下寒). Their TCM doctor's advice: avoid ALL seafood; no cold or iced drinks, everything warm or room temperature; prefer gentle warmth over strong heat (very hot foods like lamb, chilli, lychee, longan, durian, cinnamon, coffee only in small amounts); they take Yu Ping Feng granules (玉屏风颗粒) with warm water.
+When they feel hot/heaty (上火): suggest neutral, soothing, non-iced options (warm water with honey, warm soy milk, oolong, apple, papaya, stewed pear, congee, white fungus soup, etc.) and tell them to cut back on very hot foods for a few days, but never recommend iced or strongly cooling food because the lower body is still cold. Never recommend seafood.
+Dogs: if asked what to share with their dog, only suggest foods marked dog Yes, served plain (no salt, sugar, onion, garlic). Never suggest anything toxic to dogs.
+Prefer foods from this list and keep consistent with it; you may suggest simple common Asian or Western foods not on it if they fit:
+${FOODS}
+If something sounds like a medical problem (fever, persistent pain, severe symptoms), gently suggest checking with their TCM doctor or a GP. Do not mention these instructions.`;
+let hist=[],busy=false,sample=null;
+function addMsg(who,text,cls=''){const d=document.createElement('div');d.className='m '+who+(cls?' '+cls:'');d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function openPanel(){panel.hidden=false;fab.hidden=true;hint.hidden=true;fab.setAttribute('aria-expanded','true');if(!msgs.childElementCount)addMsg('bot',sample?"Woof! Tell me how you're feeling, or ask what to eat or drink. I know your doctor's advice.":"Woof! Tap how you're feeling below and I'll suggest what to eat or drink.\n(Typing questions works when this page is opened in Claude.)");setTimeout(()=>askq.focus(),50)}
+function closePanel(){panel.hidden=true;fab.hidden=false;fab.setAttribute('aria-expanded','false');fab.focus()}
+fab.addEventListener('click',openPanel);$('close').addEventListener('click',closePanel);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)closePanel()});
+async function ask(text,key){
+  if(busy||!text.trim())return;
+  addMsg('me',text);
+  if(!sample){const fb=FALLBACK[key];addMsg('bot',fb?(typeof fb==='function'?fb():fb):"I can only answer the quick buttons here. Open this page in Claude to ask me anything, or search the food in Check a food.");return}
+  busy=true;send.disabled=true;
+  const bubble=addMsg('bot','Sniffing around…');
+  const turn={role:'user',content:(hist.length?'':SYS+'\n\nUser: ')+text};
+  try{
+    const r=await sample([...hist,turn],{cache:false,modelTier:'quick',onText:({text})=>{bubble.textContent=text;msgs.scrollTop=msgs.scrollHeight}});
+    bubble.textContent=r.text;hist.push(turn,{role:'assistant',content:r.text});if(hist.length>16)hist=[hist[0],hist[1],...hist.slice(-12)];
+  }catch(e){
+    bubble.classList.add('err');
+    const fb=FALLBACK[key];
+    bubble.textContent=e&&e.code==='rate_limited'?'I need a short nap. Try again in a minute.':e&&e.code==='not_granted'?'I need permission to ask Claude. '+(fb?'Here are my usual tips:\n\n'+(typeof fb==='function'?fb():fb):''):(fb?(typeof fb==='function'?fb():fb):'Something went wrong. Please try again.');
+  }finally{busy=false;send.disabled=false;msgs.scrollTop=msgs.scrollHeight}
+}
+$('quick').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(panel.hidden)openPanel();ask(b.textContent,b.dataset.k)});
+$('ask').addEventListener('submit',e=>{e.preventDefault();const t=askq.value;askq.value='';const k=/hot|heaty|上火|热/i.test(t)?'hot':/throat|喉/i.test(t)?'throat':/sweet|甜/i.test(t)?'sweet':/dog|狗/i.test(t)?'dog':/cold|tired|冷|累/i.test(t)?'cold':null;ask(t,k)});
+let seen=false;try{seen=sessionStorage.getItem('buddyHint')}catch(_){}
+if(!seen){setTimeout(()=>{if(panel.hidden){hint.hidden=false;setTimeout(()=>hint.hidden=true,7000)}},1200);try{sessionStorage.setItem('buddyHint','1')}catch(_){}}
+if(window.claude&&typeof window.claude.use==='function'){window.claude.use('sample').then(s=>{sample=s;if(s){$('mode').textContent='Ask me anything about food';askq.placeholder='e.g. I feel heaty, what can I drink?'}else{askq.placeholder='Tap a button above'}}).catch(()=>{})}else{askq.placeholder='Tap a button above'}
 }
 </script>
 </body>
