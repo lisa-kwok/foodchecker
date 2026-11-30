@@ -62,6 +62,7 @@ main.band{padding-top:22px}
 .empty{padding:28px 18px;border:1.5px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
 .empty b{color:var(--ink)}
 .intro{margin:0 0 18px;color:var(--mute)}
+.advice{border:1.5px solid var(--line);border-left:0;border-radius:14px;padding:12px 16px;margin:0 0 18px;background:var(--card)}.advice ul{margin:6px 0 0;padding-left:20px}.advice li{margin:2px 0}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--mute);margin:0 0 22px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -84,7 +85,7 @@ footer p{margin:0 0 8px}
 <header class="band">
   <div class="wrap">
     <h1>Should I eat it? Should my dog eat it?</h1>
-    <p class="sub">See which foods suit a cold (寒) body type in Traditional Chinese Medicine, and which of them you can safely share with your dog.</p>
+    <p class="sub">Check foods against my TCM body type: top hot, bottom cold (上热下寒). Gentle warmth, no seafood, no cold drinks. Plus which foods are safe to share with my dog.</p>
     <nav class="tabs" aria-label="Views">
       <a class="tab" href="#check" id="tChk">Check a food</a>
       <a class="tab" href="#recommended" id="tRec">What to eat</a>
@@ -94,7 +95,8 @@ footer p{margin:0 0 8px}
 <main class="band">
   <div class="wrap">
     <div id="vRec" hidden>
-      <p class="intro">Warming and neutral foods that are good choices for a cold body, grouped by type. Tap any food for details.</p>
+      <p class="intro">Neutral and gently warming foods that suit a top-hot, bottom-cold body, grouped by type. Tap any food for details.</p>
+      <div class="advice"><b>My TCM doctor's advice</b><ul><li>No seafood of any kind.</li><li>No cold or iced drinks; everything warm or room temperature.</li><li>Gentle warmth, not strong heat. Very hot foods only in small amounts.</li><li>Take Yu Ping Feng granules (玉屏风颗粒) with warm water.</li></ul></div>
       <div class="legend">
         <span><i class="dot" style="background:var(--good)"></i>Share with your dog</span>
         <span><i class="dot" style="background:var(--warn)"></i>Dog: small amounts, with care</span>
@@ -119,7 +121,7 @@ footer p{margin:0 0 8px}
 </main>
 <footer class="band">
   <div class="wrap">
-    <p>TCM ratings follow common Chinese-medicine food references. Sources sometimes disagree, and your TCM doctor's advice comes first. Eating food warm rather than chilled, or cooking it with ginger, softens cooling foods.</p>
+    <p>TCM ratings follow common Chinese-medicine food references, adjusted for a top-hot, bottom-cold body and my TCM doctor's advice. Sources sometimes disagree; the doctor's advice comes first. Eating food warm rather than chilled, or cooking it with ginger, softens cooling foods.</p>
     <p>Dog notes are general guidance for a healthy adult dog, with food given plain (no salt, sugar, onion or garlic) and in small treat-sized amounts. If your dog eats something marked "No", call your vet.</p>
   </div>
 </footer>
@@ -252,7 +254,7 @@ const F=[
 ['Beer','啤酒','Drinks',1,null,'Cooling. Limit.'],
 ['Wine / spirits','酒','Drinks',3,null,'Warming, but in moderation.']
 ];
-const GROUPS=[['Meat & seafood','Warming proteins are the backbone of a warming diet.'],['Vegetable','Cook them; a little ginger or garlic makes them even better.'],['Fruit','Eat at room temperature, not straight from the fridge.'],['Drinks','Warm or room-temperature drinks that suit a cold body.']];
+const GROUPS=[['Meat & seafood','Gently warming meats. No seafood, on doctor\'s advice.'],['Vegetable','Cook them; a little ginger or garlic makes them even better.'],['Fruit','Eat at room temperature, not straight from the fridge.'],['Drinks','Always warm or room temperature, never iced.']];
 const NAT=['Cold','Cool','Neutral','Warm','Hot'];
 const ME=[['avoid','Avoid'],['limit','Limit'],['ok','Fine'],['good','Good'],['good','Good, in moderation']];
 const DOG={y:['yes','Yes','Share'],c:['care','Careful','Dog: careful'],n:['no','No','Not for dog']};
@@ -260,10 +262,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const q=$('q'),list=$('list'),count=$('count');
 let fMe=false,fDog=false,fBoth=false;
-const okMe=n=>n!==null&&n>=2, okDog=d=>d==='y';
-const meVerdict=n=>n===null?['none','No rating']:ME[n];
+const SEA=new Set(['Fish','Salmon','Prawns','Crab','Clams / oysters','Seaweed / kelp']);
+const HEATY=new Set(['Longan','Red date & longan tea','Brown sugar ginger tea','Wine / spirits','Coffee','Mandarin orange']);
+const meVerdict=f=>{const [n,,,nat]=f;
+  if(SEA.has(n))return['avoid','Avoid (doctor)'];
+  if(nat===null)return['none','No rating'];
+  if(nat===4||HEATY.has(n))return['limit','Small amounts'];
+  return ME[nat]};
+const meNote=f=>SEA.has(f[0])?'My TCM doctor said to avoid all seafood.':(f[3]===4||HEATY.has(f[0]))?f[5].replace(/\.?$/,'.')+' With top heat, keep it small: too much can bring sore throat, ulcers or pimples.':f[5];
+const okMe=f=>['good','ok'].includes(meVerdict(f)[0]), okDog=d=>d==='y';
 function card(f){
-  const [n,zh,c,nat,d,tn,dn]=f, me=meVerdict(nat);
+  const [n,zh,c,nat,d,,dn]=f, me=meVerdict(f), tn=meNote(f);
   const meter=nat===null?'':`<div class="meter" aria-hidden="true">${NAT.map((_,i)=>`<i class="${i===nat?'on':''}"></i>`).join('')}</div><div class="scale"><span>Cold</span><span>${esc(NAT[nat])}</span><span>Hot</span></div>`;
   const dog=d?`<div><p class="lbl">For your dog</p><span class="verdict d-${DOG[d][0]}">${esc(DOG[d][1])}</span><p class="note">${esc(dn)}</p></div>`:'';
   return `<article class="food"><div class="top"><h2 class="name">${esc(n)}<span class="zh">${esc(zh)}</span></h2><span class="cat">${esc(c)}</span></div>
@@ -272,17 +281,17 @@ function card(f){
 function renderCheck(){
   const t=q.value.trim().toLowerCase();
   let r=F.filter(f=>(!t||f[0].toLowerCase().includes(t)||f[1].toLowerCase().includes(t))
-    &&(!fMe||okMe(f[3]))&&(!fDog||okDog(f[4]))&&(!fBoth||(okMe(f[3])&&okDog(f[4]))));
+    &&(!fMe||okMe(f))&&(!fDog||okDog(f[4]))&&(!fBoth||(okMe(f)&&okDog(f[4]))));
   r.sort((a,b)=>{if(t){const sa=a[0].toLowerCase().startsWith(t)?0:1,sb=b[0].toLowerCase().startsWith(t)?0:1;if(sa!==sb)return sa-sb}return a[0].localeCompare(b[0])});
   count.textContent=r.length+(r.length===1?' food':' foods')+(t?` matching "${q.value.trim()}"`:'');
   list.innerHTML=r.length?r.map(card).join(''):`<div class="empty"><b>Not on the list yet.</b><br>Try another name (English or 中文). When in doubt, don't share it with your dog.</div>`;
 }
 const dogRank={y:0,c:1,n:2};
 $('groups').innerHTML=GROUPS.map(([g,sub])=>{
-  const items=F.filter(f=>f[2]===g&&okMe(f[3])&&!/^(Wine|Coffee)/.test(f[0]))
-    .sort((a,b)=>(b[3]===4?3:b[3])-(a[3]===4?3:a[3])||(a[4]?dogRank[a[4]]-dogRank[b[4]]:0)||a[0].localeCompare(b[0]));
-  return `<section class="grp"><h2>${esc(g==='Vegetable'?'Vegetables':g==='Fruit'?'Fruits':g)}</h2><p class="gsub">${esc(sub)}</p><div class="rec">${items.map(f=>{
-    const me=meVerdict(f[3]);
+  const items=F.filter(f=>f[2]===g&&okMe(f))
+    .sort((a,b)=>b[3]-a[3]||(a[4]?dogRank[a[4]]-dogRank[b[4]]:0)||a[0].localeCompare(b[0]));
+  return `<section class="grp"><h2>${esc(g==='Vegetable'?'Vegetables':g==='Fruit'?'Fruits':g==='Meat & seafood'?'Meat & eggs':g)}</h2><p class="gsub">${esc(sub)}</p><div class="rec">${items.map(f=>{
+    const me=meVerdict(f);
     return `<button class="item" data-n="${esc(f[0])}"><span><b>${esc(f[0])}</b><span class="zh">${esc(f[1])}</span></span><span class="tags"><span class="verdict v-${me[0]}">${esc(NAT[f[3]])}</span>${f[4]?`<span class="verdict d-${DOG[f[4]][0]}">${esc(DOG[f[4]][2])}</span>`:''}</span></button>`}).join('')}</div></section>`}).join('');
 $('groups').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;q.value=b.dataset.n;location.hash='check';renderCheck();window.scrollTo(0,0)});
 function route(){
