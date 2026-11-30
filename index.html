@@ -86,14 +86,14 @@ footer p{margin:0 0 8px}
     <h1>Should I eat it? Should my dog eat it?</h1>
     <p class="sub">See which foods suit a cold (寒) body type in Traditional Chinese Medicine, and which of them you can safely share with your dog.</p>
     <nav class="tabs" aria-label="Views">
-      <a class="tab" href="#recommended" id="tRec">What to eat</a>
       <a class="tab" href="#check" id="tChk">Check a food</a>
+      <a class="tab" href="#recommended" id="tRec">What to eat</a>
     </nav>
   </div>
 </header>
 <main class="band">
   <div class="wrap">
-    <div id="vRec">
+    <div id="vRec" hidden>
       <p class="intro">Warming and neutral foods that are good choices for a cold body, grouped by type. Tap any food for details.</p>
       <div class="legend">
         <span><i class="dot" style="background:var(--good)"></i>Share with your dog</span>
@@ -102,7 +102,7 @@ footer p{margin:0 0 8px}
       </div>
       <div id="groups"></div>
     </div>
-    <div id="vChk" hidden>
+    <div id="vChk">
       <div class="search">
         <input id="q" type="search" placeholder="Search a food, e.g. mango, 红枣, prawn" autocomplete="off" aria-label="Search food">
         <button class="clear" id="clr" aria-label="Clear search">×</button>
@@ -286,7 +286,7 @@ $('groups').innerHTML=GROUPS.map(([g,sub])=>{
     return `<button class="item" data-n="${esc(f[0])}"><span><b>${esc(f[0])}</b><span class="zh">${esc(f[1])}</span></span><span class="tags"><span class="verdict v-${me[0]}">${esc(NAT[f[3]])}</span>${f[4]?`<span class="verdict d-${DOG[f[4]][0]}">${esc(DOG[f[4]][2])}</span>`:''}</span></button>`}).join('')}</div></section>`}).join('');
 $('groups').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;q.value=b.dataset.n;location.hash='check';renderCheck();window.scrollTo(0,0)});
 function route(){
-  const chk=location.hash==='#check';
+  const chk=location.hash!=='#recommended';
   $('vChk').hidden=!chk;$('vRec').hidden=chk;
   $('tChk').toggleAttribute('aria-current',chk);$('tRec').toggleAttribute('aria-current',!chk);
   if(chk){$('tChk').setAttribute('aria-current','page');renderCheck()}else $('tRec').setAttribute('aria-current','page');
